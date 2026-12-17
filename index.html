@@ -858,8 +858,8 @@ let touchMode=false,tShown='';const tEl=document.getElementById('t');
 try{touchMode=matchMedia('(pointer:coarse)').matches}catch(e){}
 addEventListener('touchstart',()=>{touchMode=true},{passive:true});
 /* tilt steering: roll the phone like a handlebar. Needs the motion sensor, which some frames block; the arrows stay as the fallback */
-let tiltOn=false,tiltVal=0,tiltSeen=-1e9,tiltWant=false;const tiltB=document.getElementById('tiltB');
-try{tiltWant=localStorage.getItem('backroadTilt')==='1'}catch(e){}
+let tiltOn=false,tiltVal=0,tiltSeen=-1e9,tiltWant=true;const tiltB=document.getElementById('tiltB');
+try{tiltWant=localStorage.getItem('backroadTilt')!=='0'}catch(e){}
 const tiltLive=()=>tiltOn&&performance.now()-tiltSeen<600;
 function onTilt(e){if(e.beta==null||e.gamma==null)return;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,ux=-Math.cos(b)*Math.sin(g),uy=Math.sin(b);
   let a=0;try{a=screen.orientation.angle}catch(_){a=window.orientation||0}a=((a%360)+360)%360;
@@ -872,7 +872,7 @@ function tiltStart(){const go=()=>{addEventListener('deviceorientation',onTilt);
     if(D.requestPermission)D.requestPermission().then(r=>r==='granted'?go():tiltLabel('BLOCKED')).catch(()=>tiltLabel('BLOCKED'));else go()}catch(e){tiltLabel('BLOCKED')}}
 function tiltStop(){removeEventListener('deviceorientation',onTilt);tiltOn=false;tiltVal=0;tiltLabel('OFF')}
 function tiltSave(v){tiltWant=v;try{localStorage.setItem('backroadTilt',v?'1':'0')}catch(e){}}
-addEventListener('pointerdown',()=>{if(tiltWant&&!tiltOn&&touchMode)tiltStart()},{once:true});
+let tiltTried=false;const tiltAuto=e=>{if(tiltTried||(e.target&&e.target.id==='tiltB'))return;tiltTried=true;if(tiltWant&&!tiltOn)tiltStart()};addEventListener('touchend',tiltAuto);
 for(const b of tEl.querySelectorAll('b')){const c=b.dataset.c;if(c==='Tilt'){b.addEventListener('click',()=>{if(tiltOn){tiltSave(false);tiltStop()}else{tiltSave(true);tiltStart()}});continue}if(c==='Full'){b.addEventListener('click',()=>{try{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen()).catch(()=>{})}catch(e){}});continue}const up=()=>{b.classList.remove('dn');dispatchEvent(new KeyboardEvent('keyup',{code:c}))};
   b.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();b.classList.add('dn');dispatchEvent(new KeyboardEvent('keydown',{code:c}))});
   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);b.addEventListener('contextmenu',e=>e.preventDefault())}

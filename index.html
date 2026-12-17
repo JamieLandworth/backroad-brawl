@@ -6,12 +6,14 @@
 <meta name="claude:search" content="Backroad Brawl is an original motorcycle combat racing career game played in the browser. You pick a rider, buy and colour a bike, then race a ten-bike pack over five stages - farmland, coast, desert canyon, mountain forest and a city at night - punching and kicking rivals, dodging traffic and winning prize money for better bikes. It is a smooth high-resolution pseudo-3D arcade racer with clubs and chains to grab off the road, a garage, a stage map and a speedometer HUD.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
-html,body{margin:0;height:100%;background:#0b0d10;overflow:hidden}
+html,body{margin:0;height:100%;background:#0b0d10;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{touch-action:none}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100vw;height:56.25vw;background:#000;outline:none}
-#t{position:fixed;inset:0;pointer-events:none;display:none;font:800 15px "Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#t{--B:min(12vw,21vh);--M:min(8.5vw,15vh);position:fixed;inset:0;pointer-events:none;display:none;font:800 15px "Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
 #t.on{display:block}
-#t b{position:absolute;display:none;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;color:#fff;background:rgba(20,24,32,.5);border:2px solid rgba(255,255,255,.55);border-radius:50%;width:var(--s);height:var(--s);--s:min(15vw,26vh);-webkit-tap-highlight-color:transparent}
-#t b.sm{--s:min(11vw,19vh);font-size:13px}
+#t b{position:absolute;display:none;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;color:#fff;background:rgba(20,24,32,.5);border:2px solid rgba(255,255,255,.55);border-radius:50%;width:var(--s);height:var(--s);--s:var(--B);-webkit-tap-highlight-color:transparent}
+#t b.sm{--s:var(--M);font-size:12px}
+#t b.pl{width:11vw;height:11vh;border-radius:6vh;font-size:12px}
 #t b.show{display:flex}#t b.dn{background:rgba(255,138,31,.75)}
 #rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b0d10;color:#fff;font:700 22px "Segoe UI",system-ui,sans-serif;text-align:center;padding:30px}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
@@ -20,28 +22,22 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1
 <body>
 <canvas id="c" width="1600" height="900" tabindex="0"></canvas>
 <div id="t">
-<b data-c="ArrowLeft" data-s="race count title char garage map" style="left:2vw;bottom:4vh;font-size:30px">◀</b>
-<b data-c="ArrowRight" data-s="race count title char garage map" style="left:calc(4vw + min(15vw,26vh));bottom:4vh;font-size:30px">▶</b>
-<b class="sm" data-c="ArrowUp" data-s="garage" style="left:2vw;bottom:calc(8vh + min(15vw,26vh));font-size:22px">▲</b>
-<b class="sm" data-c="ArrowDown" data-s="garage" style="left:calc(4vw + min(15vw,26vh));bottom:calc(8vh + min(15vw,26vh));font-size:22px">▼</b>
+<b data-c="ArrowLeft" data-s="race count" style="left:2vw;bottom:4vh;font-size:30px">◀</b>
+<b data-c="ArrowRight" data-s="race count" style="left:calc(4vw + var(--B));bottom:4vh;font-size:30px">▶</b>
 <b data-c="KeyZ" data-s="race count" style="right:2vw;bottom:4vh">PUNCH</b>
-<b data-c="KeyC" data-s="race count" style="right:calc(4vw + min(15vw,26vh));bottom:4vh">KICK</b>
-<b class="sm" data-c="ArrowDown" data-s="race count" style="right:2vw;bottom:calc(8vh + min(15vw,26vh))">BRAKE</b>
-<b class="sm" data-c="Space" data-s="race count" style="right:calc(4vw + min(11vw,19vh));bottom:calc(8vh + min(15vw,26vh))">SLIDE</b>
-<b class="sm" data-c="ShiftLeft" data-s="race count" style="right:calc(6vw + 2*min(11vw,19vh));bottom:calc(8vh + min(15vw,26vh))">NITRO</b>
+<b data-c="KeyC" data-s="race count" style="right:calc(4vw + var(--B));bottom:4vh">KICK</b>
+<b class="sm" data-c="ArrowDown" data-s="race count" style="right:2vw;bottom:calc(8vh + var(--B))">BRAKE</b>
+<b class="sm" data-c="Space" data-s="race count" style="right:calc(4vw + var(--M));bottom:calc(8vh + var(--B))">SLIDE</b>
+<b class="sm" data-c="ShiftLeft" data-s="race count" style="right:calc(6vw + 2*var(--M));bottom:calc(8vh + var(--B))">NITRO</b>
 <b class="sm" data-c="KeyP" data-s="race count" style="left:50%;top:15vh;transform:translateX(-50%);--s:min(8vw,14vh)">II</b>
 <b class="sm" data-c="Escape" data-s="paused" style="left:50%;bottom:12vh;transform:translateX(-50%)">QUIT</b>
-<b class="sm" data-c="Full" data-s="title map" style="left:2vw;top:2vh;--s:min(9vw,16vh)">FULL</b>
-<b class="sm" id="tiltB" data-c="Tilt" data-s="title map paused" style="left:calc(4vw + min(9vw,16vh));top:2vh;--s:min(9vw,16vh);font-size:11px;text-align:center">TILT<br>OFF</b>
-<b data-c="Enter" data-s="title char garage map done wrecked champ" style="right:2vw;bottom:4vh">OK</b>
-<b class="sm" data-c="Escape" data-s="char garage" style="right:calc(4vw + min(15vw,26vh));bottom:4vh">BACK</b>
-<b class="sm" data-c="KeyN" data-s="title" style="right:calc(4vw + min(15vw,26vh));bottom:4vh">NEW</b>
-<b class="sm" data-c="KeyG" data-s="map" style="right:calc(4vw + min(15vw,26vh));bottom:4vh">GARAGE</b>
-<b class="sm" data-c="KeyR" data-s="map" style="right:calc(6vw + min(15vw,26vh) + min(11vw,19vh));bottom:4vh">RIDER</b>
-<b class="sm" data-c="Digit1" data-s="garage" style="right:calc(8vw + 3*min(11vw,19vh));top:2vh">UP 1</b>
-<b class="sm" data-c="Digit2" data-s="garage" style="right:calc(6vw + 2*min(11vw,19vh));top:2vh">UP 2</b>
-<b class="sm" data-c="Digit3" data-s="garage" style="right:calc(4vw + min(11vw,19vh));top:2vh">UP 3</b>
-<b class="sm" data-c="Digit4" data-s="garage" style="right:2vw;top:2vh">UP 4</b>
+<b class="pl" data-c="Full" data-s="title map" style="left:2vw;bottom:1.5vh">FULL</b>
+<b class="pl" id="tiltB" data-c="Tilt" data-s="title map paused" style="left:14.5vw;bottom:1.5vh">TILT OFF</b>
+<b class="pl" data-c="Enter" data-s="title char garage map done wrecked champ" style="right:2vw;bottom:1.5vh;font-size:15px;background:rgba(255,138,31,.55)">OK</b>
+<b class="pl" data-c="Escape" data-s="char garage" style="right:14.5vw;bottom:1.5vh">BACK</b>
+<b class="pl" data-c="KeyN" data-s="title" style="right:14.5vw;bottom:1.5vh">NEW GAME</b>
+<b class="pl" data-c="KeyG" data-s="map" style="right:14.5vw;bottom:1.5vh">GARAGE</b>
+<b class="pl" data-c="KeyR" data-s="map" style="right:27vw;bottom:1.5vh">RIDER</b>
 </div><div id="rot">Turn your phone sideways to ride</div>
 <script>
 'use strict';
@@ -763,20 +759,22 @@ function hud(){
   const px=W/2-300,pw=600;ctx.fillStyle='rgba(8,10,14,.6)';rrect(ctx,px,38,pw,10,5);ctx.fill();
   for(const r of riders){ctx.fillStyle=r.col;circ(ctx,px+pw*clamp(r.z/FINISH,0,1),43,6);ctx.fill()}
   ctx.fillStyle='#fff';circ(ctx,px+pw*clamp(P.z/FINISH,0,1),43,10);ctx.fill();ctx.fillStyle=P.col;circ(ctx,px+pw*clamp(P.z/FINISH,0,1),43,7);ctx.fill();
-  txt('RIDER',40,H-88,20,'#fff','left','700 ');bar(120,H-106,300,24,P.hp,P.hp>.5?'#5fd35f':P.hp>.25?'#f2c52e':'#e5412d');
-  if(P.armour>0){txt('ARMOUR',40,H-116,15,'#7fd8ff','left','700 ');bar(120,H-128,300,16,P.armour,'#7fd8ff')}
-  txt('BIKE',40,H-50,20,'#fff','left','700 ');const bw=(300-(P.bikeMax-1)*6)/P.bikeMax;for(let i=0;i<P.bikeMax;i++){ctx.fillStyle=i<P.bike?'#57b8ff':'rgba(8,10,14,.62)';rrect(ctx,120+i*(bw+6),H-68,bw,24,8);ctx.fill()}
+  const hb=touchMode?290:H;
+  txt('RIDER',40,hb-88,20,'#fff','left','700 ');bar(120,hb-106,300,24,P.hp,P.hp>.5?'#5fd35f':P.hp>.25?'#f2c52e':'#e5412d');
+  if(P.armour>0){txt('ARMOUR',40,hb-116,15,'#7fd8ff','left','700 ');bar(120,hb-128,300,16,P.armour,'#7fd8ff')}
+  txt('BIKE',40,hb-50,20,'#fff','left','700 ');const bw=(300-(P.bikeMax-1)*6)/P.bikeMax;for(let i=0;i<P.bikeMax;i++){ctx.fillStyle=i<P.bike?'#57b8ff':'rgba(8,10,14,.62)';rrect(ctx,120+i*(bw+6),hb-68,bw,24,8);ctx.fill()}
   if(chase&&state==='race'){const dz=chase.z-P.z,on=(tick*5|0)%2;ctx.fillStyle=on?'rgba(224,38,28,.85)':'rgba(31,95,224,.85)';rrect(ctx,W/2-190,70,380,44,12);ctx.fill();txt('POLICE '+(dz<-300?'BEHIND  '+(-dz/500|0)+'m':dz>300?'AHEAD  '+(dz/500|0)+'m':'ALONGSIDE'),W/2,102,26,'#fff','center')}
-  if(P.wp){ctx.drawImage(WIMG[P.wp.t],436,H-118,104,48);txt(WEAP[P.wp.t].name+'  ×'+P.wp.uses,546,H-84,24,'#ffe27a')}
-  txt('NITRO  '+'●'.repeat(P.nitro)+'○'.repeat(3-P.nitro),440,H-48,22,P.boostT>0?'#7fd8ff':P.nitro?'#fff':'#8a929c','left','700 ');
+  if(P.wp){ctx.drawImage(WIMG[P.wp.t],436,hb-118,104,48);txt(WEAP[P.wp.t].name+'  ×'+P.wp.uses,546,hb-84,24,'#ffe27a')}
+  txt('NITRO  '+'●'.repeat(P.nitro)+'○'.repeat(3-P.nitro),440,hb-48,22,P.boostT>0?'#7fd8ff':P.nitro?'#fff':'#8a929c','left','700 ');
   if(P.drift>.15){const d=Math.min(1,P.drift/.7);txt(d>=1?'SLIDE - BOOST READY':'SLIDE',W/2,H-110,26,d>=1?'#7fd8ff':'#fff','center');bar(W/2-110,H-100,220,14,d,d>=1?'#7fd8ff':'#ffe27a')}
   let tr=null,td=2200;for(const r of riders){const d=Math.abs(r.z-P.z);if(!r.cr&&d<td){td=d;tr=r}}
   if(tr){txt(tr.name.toUpperCase(),W/2,H-58,22,'#fff','center','700 ');bar(W/2-130,H-48,260,20,tr.hp,tr.col)}
+  ctx.save();if(touchMode){ctx.translate(W-118,212);ctx.scale(.62,.62);ctx.translate(-(W-160),-(H-150))}
   const cx=W-160,cy=H-150,R=112;ctx.fillStyle='rgba(8,10,14,.7)';circ(ctx,cx,cy,R+12);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=3;circ(ctx,cx,cy,R+12);ctx.stroke();
   for(let v=0;v<=200;v+=10){const a=2.356+v/200*4.712,big=v%20===0,r1=R-(big?18:10);ctx.strokeStyle=v>=160?'#ff5a3c':'#e9eef2';ctx.lineWidth=big?4:2;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);ctx.stroke();
     if(v%40===0){ctx.font='700 18px '+FONT;ctx.textAlign='center';ctx.fillStyle='#e9eef2';ctx.fillText(v,cx+Math.cos(a)*(R-36),cy+Math.sin(a)*(R-36)+6)}}
   const na=2.356+Math.min(200,sp*155)/200*4.712;ctx.strokeStyle='#ff4a2e';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-Math.cos(na)*18,cy-Math.sin(na)*18);ctx.lineTo(cx+Math.cos(na)*(R-22),cy+Math.sin(na)*(R-22));ctx.stroke();ctx.lineCap='butt';
-  ctx.fillStyle='#22262c';circ(ctx,cx,cy,13);ctx.fill();txt(String(mph),cx,cy+62,40,'#fff','center');txt('MPH',cx,cy+84,15,'#aab4bd','center','700 ');
+  ctx.fillStyle='#22262c';circ(ctx,cx,cy,13);ctx.fill();txt(String(mph),cx,cy+62,40,'#fff','center');txt('MPH',cx,cy+84,15,'#aab4bd','center','700 ');ctx.restore();
 }
 function hint(s){txt(s,W/2,H-34,24,'#cfd8e0','center','600 ');if(noteT>0){ctx.globalAlpha=Math.min(1,noteT*2);txt(note,W/2,H-78,30,'#ffe27a','center');ctx.globalAlpha=1}}
 function topBar(title){txt(title,60,96,64,'#ff8a1f');txt(money(S.cash),W-60,92,52,'#ffe27a','right');txt('Season '+S.level+'  ·  '+CHARS[S.rider].name+'  ·  '+(BIKES[S.bike]?BIKES[S.bike].name:'no bike yet'),W-60,128,22,'#cfd8e0','right','600 ')}
@@ -802,11 +800,11 @@ function scrGarage(){dim(.72);const L=gList(),sm=starterMode();gsel=clamp(gsel,0
   txt(b.name,1100,222,44,'#fff');txt((b.st==='sport'?'Sport bike':b.st==='cruiser'?'Cruiser':'Standard')+'  ·  '+(st.top*155|0)+' mph  ·  survives '+st.tough+' crashes',1100,252,19,'#aab4bd','left','600 ');
   const v=[['Top speed',(st.top-.78)/.46],['Acceleration',(st.acc-.66)/.95],['Handling',(st.hand-.76)/.6],['Toughness',st.tough/11]];
   v.forEach((s,k)=>{const y=286+k*66;txt(s[0],1100,y+18,20,'#cfd8e0','left','600 ');bar(1250,y,260,22,clamp(s[1],.06,1),'#ff8a1f');
-    if(own)txt('['+(k+1)+']  '+UPN[k]+'  '+'●'.repeat(u[k])+'○'.repeat(3-u[k])+'   '+(u[k]<3?money(upCost(bi,u[k])):'MAX'),1100,y+46,17,u[k]>=3?'#5fd35f':S.cash>=upCost(bi,u[k])?'#ffd27a':'#8a929c','left','700 ')});
+    if(own)txt((touchMode?'TAP ▸  ':'['+(k+1)+']  ')+UPN[k]+'  '+'●'.repeat(u[k])+'○'.repeat(3-u[k])+'   '+(u[k]<3?money(upCost(bi,u[k])):'MAX'),1100,y+46,17,u[k]>=3?'#5fd35f':S.cash>=upCost(bi,u[k])?'#ffd27a':'#8a929c','left','700 ')});
   txt('COLOUR',1100,574,18,'#aab4bd','left','700 ');
   for(let i=0;i<8;i++){ctx.fillStyle=COLS[i];rrect(ctx,1100+i*52,586,42,42,10);ctx.fill();ctx.lineWidth=i===S.color?5:2;ctx.strokeStyle=i===S.color?'#fff':'rgba(255,255,255,.25)';rrect(ctx,1100+i*52,586,42,42,10);ctx.stroke()}
-  txt(sm?'ENTER - take this one, free':own?'ENTER - ride this bike':S.cash>=b.price?'ENTER - buy for '+money(b.price):'Costs '+money(b.price)+' - win more races',1100,696,28,sm||own||S.cash>=b.price?'#ffe27a':'#e5412d');
-  hint(sm?'↑ ↓  bike      ← →  colour      ENTER  choose':'↑ ↓  bike      ← →  colour      ENTER  buy / ride      1-4  upgrade      ESC  back')}
+  {const E=touchMode?'TAP HERE':'ENTER';txt(sm?E+' - take this one, free':own?E+' - ride this bike':S.cash>=b.price?E+' - buy for '+money(b.price):'Costs '+money(b.price)+' - win more races',1100,696,28,sm||own||S.cash>=b.price?'#ffe27a':'#e5412d')}
+  hint(touchMode?'Tap a bike, a colour or an upgrade':sm?'↑ ↓  bike      ← →  colour      ENTER  choose':'↑ ↓  bike      ← →  colour      ENTER  buy / ride      1-4  upgrade      ESC  back')}
 function scrMap(){dim(.5);topBar('PICK A STAGE');const lv=1+(S.level-1)*.5;
   for(let i=0;i<5;i++){const s=STAGES[i],x=51+i*302,y=200,on=i===msel,open=i<S.unlocked;box(x,y,290,470,on,open?null:'rgba(14,17,24,.93)');
     txt('STAGE '+(i+1),x+24,y+44,20,'#aab4bd','left','700 ');txt(s.name,x+24,y+86,30,open?(on?'#ffe27a':'#fff'):'#6a727c');
@@ -817,7 +815,7 @@ function scrMap(){dim(.5);topBar('PICK A STAGE');const lv=1+(S.level-1)*.5;
     else if(S.best[i])txt('Best: '+ord(S.best[i])+(S.best[i]<=3?'  ✓':''),x+145,y+420,30,S.best[i]<=3?'#5fd35f':'#fff','center');
     else txt('Not raced yet',x+145,y+420,24,'#cfd8e0','center','600 ')}
   txt('Finish in the top 3 to unlock the next stage. Win all five to take the season.',W/2,730,24,'#fff','center','600 ');
-  hint('← →  stage      ENTER  race      G  garage      R  change rider')}
+  hint(touchMode?'Tap a stage, tap again to race':'← →  stage      ENTER  race      G  garage      R  change rider')}
 function scrResult(){dim(.68);const r=res;if(!r)return;
   txt(r.busted?'BUSTED':r.dnf?'BIKE WRECKED':r.place===1?'YOU WON!':'FINISHED '+ord(r.place).toUpperCase(),90,170,r.dnf?92:104,r.dnf?'#e5412d':r.place<=3?'#ffe27a':'#fff');
   txt(TH.name+'  ·  '+fmt(raceT),94,222,28,'#cfd8e0','left','600 ');
@@ -865,7 +863,7 @@ function onTilt(e){if(e.beta==null||e.gamma==null)return;const b=e.beta*Math.PI/
   let a=0;try{a=screen.orientation.angle}catch(_){a=window.orientation||0}a=((a%360)+360)%360;
   const sx=a===90?-uy:a===270?uy:a===180?-ux:ux,roll=Math.asin(clamp(-sx,-1,1))*180/Math.PI,m=clamp((Math.abs(roll)-2)/18,0,1);
   tiltVal+=(Math.sign(roll)*m-tiltVal)*.5;tiltSeen=performance.now()}
-function tiltLabel(t){tiltB.innerHTML='TILT<br>'+t;tiltB.style.background=t==='ON'?'rgba(60,170,90,.8)':''}
+function tiltLabel(t){tiltB.textContent='TILT '+t;tiltB.style.background=t==='ON'?'rgba(60,170,90,.8)':''}
 function tiltStart(){const go=()=>{addEventListener('deviceorientation',onTilt);tiltOn=true;tiltLabel('...');
     setTimeout(()=>{if(!tiltOn)return;if(tiltLive())tiltLabel('ON');else{tiltStop();tiltLabel('BLOCKED')}},1200)};
   try{const D=window.DeviceOrientationEvent;if(!D){tiltLabel('BLOCKED');return}
@@ -882,7 +880,11 @@ function touchUI(){if(!touchMode)return;const k=paused?'paused':state,tl=tiltLiv
 cv.addEventListener('pointerdown',e=>{if(paused||!['char','map','garage'].includes(state))return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W-(W-1600)/2,y=(e.clientY-r.top)/r.height*H;let hit=-1;
   if(state==='char'){const i=Math.floor((x-45)/254);if(i>=0&&i<6&&x-45-i*254<=240&&y>=160&&y<=760)hit=i;if(hit<0)return;audioInit();if(hit===sel)menuKey('Enter');else{sel=hit;blip(520)}}
   else if(state==='map'){const i=Math.floor((x-51)/302);if(i>=0&&i<5&&x-51-i*302<=290&&y>=200&&y<=670)hit=i;if(hit<0)return;audioInit();if(hit===msel)menuKey('Enter');else{msel=hit;preview(msel);blip(520)}}
-  else{const L=gList(),rows=8,top=clamp(gsel-3,0,Math.max(0,L.length-rows)),q=Math.floor((y-160)/73);if(x<60||x>530||q<0||q>=Math.min(rows,L.length)||y-160-q*73>65)return;audioInit();hit=top+q;if(hit===gsel)menuKey('Enter');else{gsel=hit;blip(520)}}});
+  else{if(x>=1090&&x<=1540){audioInit();const k=Math.floor((y-280)/66),c=Math.floor((x-1095)/52);if(y>=280&&y<544&&k<4)menuKey('Digit'+(k+1));else if(y>=578&&y<=636&&c>=0&&c<8){S.color=c;save();blip(520)}else if(y>=656&&y<=716)menuKey('Enter');return}
+    const L=gList(),rows=8,top=clamp(gsel-3,0,Math.max(0,L.length-rows)),q=Math.floor((y-160)/73);if(x<60||x>530||q<0||q>=Math.min(rows,L.length)||y-160-q*73>65)return;audioInit();hit=top+q;if(hit===gsel)menuKey('Enter');else{gsel=hit;blip(520)}}});
+let lastTE=0;document.addEventListener('touchend',e=>{const n=Date.now(),b=e.target&&e.target.closest&&e.target.closest('#t b'),c=b&&b.dataset.c;if(e.target===cv||(b&&c!=='Tilt'&&c!=='Full')||n-lastTE<450){if(e.cancelable)e.preventDefault()}lastTE=n},{passive:false});
+for(const g of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 setInterval(touchUI,120);
 cv.focus();requestAnimationFrame(frame);
 </script>

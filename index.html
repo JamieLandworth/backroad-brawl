@@ -790,7 +790,7 @@ function scrChar(){dim(.72);txt('CHOOSE YOUR RIDER',60,96,64,'#ff8a1f');
     const st=[['Punch',c.str/1.5],['Tough',(1.35-c.tgh)/.75],['Pace',(c.qk-.88)/.24],['Kick',(c.kick||1)/1.8]];
     st.forEach((s,k)=>{txt(s[0],x+20,y+326+k*34,17,'#cfd8e0','left','600 ');bar(x+84,y+311+k*34,136,18,clamp(s[1],.06,1),c.col)});
     wrap(c.blurb,x+120,y+478,206,18,'#cfd8e0','center')}
-  hint('← →  choose      ENTER  confirm'+(S.started?'      ESC  back':''))}
+  hint((touchMode?'Tap a rider, tap again to confirm':'← →  choose      ENTER  confirm')+(S.started?'      ESC  back':''))}
 function scrGarage(){dim(.72);const L=gList(),sm=starterMode();gsel=clamp(gsel,0,L.length-1);topBar(sm?'PICK YOUR FIRST BIKE':'GARAGE');
   const rows=8,top=clamp(gsel-3,0,Math.max(0,L.length-rows));
   for(let r=0;r<Math.min(rows,L.length);r++){const p=top+r,i=L[p],b=BIKES[i],y=160+r*73,on=p===gsel,own=S.owned.includes(i);box(60,y,470,65,on);
@@ -878,6 +878,11 @@ for(const b of tEl.querySelectorAll('b')){const c=b.dataset.c;if(c==='Tilt'){b.a
   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);b.addEventListener('contextmenu',e=>e.preventDefault())}
 function touchUI(){if(!touchMode)return;const k=paused?'paused':state,tl=tiltLive()&&(k==='race'||k==='count'),kk=k+(tl?'T':'');if(kk===tShown)return;tShown=kk;tEl.classList.add('on');
   for(const b of tEl.querySelectorAll('b'))b.classList.toggle('show',(b.dataset.s.split(' ').includes(k)||(k==='paused'&&b.dataset.c==='KeyP'))&&!(tl&&/^Arrow(Left|Right)$/.test(b.dataset.c)))}
+/* tap a card to pick it, tap it again to confirm */
+cv.addEventListener('pointerdown',e=>{if(paused||!['char','map','garage'].includes(state))return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W-(W-1600)/2,y=(e.clientY-r.top)/r.height*H;let hit=-1;
+  if(state==='char'){const i=Math.floor((x-45)/254);if(i>=0&&i<6&&x-45-i*254<=240&&y>=160&&y<=760)hit=i;if(hit<0)return;audioInit();if(hit===sel)menuKey('Enter');else{sel=hit;blip(520)}}
+  else if(state==='map'){const i=Math.floor((x-51)/302);if(i>=0&&i<5&&x-51-i*302<=290&&y>=200&&y<=670)hit=i;if(hit<0)return;audioInit();if(hit===msel)menuKey('Enter');else{msel=hit;preview(msel);blip(520)}}
+  else{const L=gList(),rows=8,top=clamp(gsel-3,0,Math.max(0,L.length-rows)),q=Math.floor((y-160)/73);if(x<60||x>530||q<0||q>=Math.min(rows,L.length)||y-160-q*73>65)return;audioInit();hit=top+q;if(hit===gsel)menuKey('Enter');else{gsel=hit;blip(520)}}});
 setInterval(touchUI,120);
 cv.focus();requestAnimationFrame(frame);
 </script>

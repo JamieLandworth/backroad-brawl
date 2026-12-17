@@ -441,7 +441,7 @@ function buildStage(idx){if(stageIdx===idx)return;stageIdx=idx;TH=STAGES[idx];se
 /* ================= state ================= */
 let P,riders=[],cars=[],state='title',count=0,raceT=0,place=10,paused=false,shake=0,flash=0,bgOff=0,parts=[],floats=[],kos=0,msg='',msgT=0,tick=0;
 let items=[],cops=[],esc=0,chase=null,loot=0;
-let sel=0,gsel=0,msel=0,note='',noteT=0,res=null,glows=[];
+let picked=false,sel=0,gsel=0,msel=0,note='',noteT=0,res=null,glows=[];
 const keys={};
 function resetRace(){
   const bi0=S.bike<0?0:S.bike,b=BIKES[bi0],bs=bstat(bi0),c=CHARS[S.rider];
@@ -487,20 +487,20 @@ function tell(t){note=t;noteT=2.2}
 function menuKey(code){
   const dx=(code==='ArrowRight'?1:0)-(code==='ArrowLeft'?1:0),dy=(code==='ArrowDown'?1:0)-(code==='ArrowUp'?1:0),ok=code==='Enter'||code==='Space';
   if(dx||dy)blip(520);if(ok)blip(780);
-  if(state==='title'){if(ok){audioInit();if(!S.started){state='char';sel=S.rider}else if(starterMode()){state='garage';gsel=0}else{state='map';msel=Math.min(S.unlocked-1,4)}}
+  if(state==='title'){if(ok){audioInit();if(!S.started||!picked){state='char';sel=S.rider}else if(starterMode()){state='garage';gsel=0}else{state='map';msel=Math.min(S.unlocked-1,4)}}
     else if(code==='KeyN'){audioInit();S=fresh();save();state='char';sel=0}}
-  else if(state==='char'){if(dx)sel=(sel+dx+6)%6;if(ok){S.rider=sel;const first=!S.started;S.started=true;save();resetRace();if(starterMode()){state='garage';gsel=0}else state='map'}
-    if(code==='Escape'&&S.started)state='map'}
+  else if(state==='char'){if(dx)sel=(sel+dx+6)%6;if(ok){S.rider=sel;const first=!S.started;S.started=true;save();resetRace();if(starterMode()){state='garage';gsel=0}else if(!picked){state='garage';gsel=S.bike}else state='map'}
+    if(code==='Escape'&&S.started&&picked)state='map'}
   else if(state==='garage'){const L=gList();gsel=clamp(gsel,0,L.length-1);if(dy)gsel=(gsel+dy+L.length)%L.length;if(dx){S.color=(S.color+dx+8)%8;save()}
     const bi=L[gsel],b=BIKES[bi];
-    if(ok){if(starterMode()){S.owned=[bi];S.bike=bi;save();resetRace();state='map';msel=Math.min(S.unlocked-1,4);tell('The '+b.name+' is yours. Go and win some money.')}
-      else if(S.owned.includes(bi)){S.bike=bi;save();resetRace();state='map';msel=Math.min(S.unlocked-1,4)}
+    if(ok){if(starterMode()){picked=true;S.owned=[bi];S.bike=bi;save();resetRace();state='map';msel=Math.min(S.unlocked-1,4);tell('The '+b.name+' is yours. Go and win some money.')}
+      else if(S.owned.includes(bi)){picked=true;S.bike=bi;save();resetRace();state='map';msel=Math.min(S.unlocked-1,4)}
       else if(S.cash>=b.price){S.cash-=b.price;S.owned.push(bi);S.bike=bi;save();resetRace();tell('Bought the '+b.name+'!');noise(.3,3000,.2)}
       else tell('Not enough cash - you need '+money(b.price-S.cash)+' more')}
     const k=['Digit1','Digit2','Digit3','Digit4'].indexOf(code);
     if(k>=0&&S.owned.includes(bi)){const u=ups(bi).slice();if(u[k]>=3)tell(UPN[k]+' is already fully upgraded');else{const c=upCost(bi,u[k]);
       if(S.cash>=c){S.cash-=c;u[k]++;S.up[bi]=u;save();resetRace();tell(UPN[k]+' upgraded to level '+u[k]);noise(.3,3000,.2)}else tell(UPN[k]+' upgrade costs '+money(c)+' - not enough cash')}}
-    if(code==='Escape'&&!starterMode()){resetRace();state='map'}}
+    if(code==='Escape'&&!starterMode()&&picked){resetRace();state='map'}}
   else if(state==='map'){if(dx){msel=clamp(msel+dx,0,4);preview(msel)}
     if(ok){if(msel<S.unlocked)startRace(msel);else tell('Locked - finish top 3 at '+STAGES[msel-1].name+' first')}
     if(code==='KeyG'){state='garage';gsel=S.bike}if(code==='KeyR'){state='char';sel=S.rider}}
